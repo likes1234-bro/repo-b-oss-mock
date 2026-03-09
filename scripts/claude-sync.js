@@ -25,6 +25,12 @@ async function main() {
       throw new Error('ANTHROPIC_API_KEY environment variable not set');
     }
 
+    // Support custom API endpoint and model (for Zhipu AI compatibility)
+    const apiBaseUrl = process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com';
+    const apiModel = process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022';
+    console.log(`Using API endpoint: ${apiBaseUrl}`);
+    console.log(`Using model: ${apiModel}`);
+
     // Process each target file
     for (const targetFile of syncTask.target_files) {
       console.log(`\nProcessing file: ${targetFile}`);
@@ -45,7 +51,7 @@ async function main() {
 
       // Call Claude API
       console.log('Calling Claude API...');
-      const updatedContent = await callClaudeAPI(apiKey, prompt);
+      const updatedContent = await callClaudeAPI(apiKey, apiBaseUrl, apiModel, prompt);
 
       // Write updated content
       fs.writeFileSync(filePath, updatedContent, 'utf-8');
@@ -89,8 +95,10 @@ ${syncTask.context.changes_summary}
 Please provide the complete updated file content. Return ONLY the JavaScript code without any markdown formatting, explanations, or code block markers.`;
 }
 
-async function callClaudeAPI(apiKey, prompt) {
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
+async function callClaudeAPI(apiKey, apiBaseUrl, apiModel, prompt) {
+  const apiUrl = `${apiBaseUrl}/v1/messages`;
+
+  const response = await fetch(apiUrl, {
     method: 'POST',
     headers: {
       'x-api-key': apiKey,
@@ -98,7 +106,7 @@ async function callClaudeAPI(apiKey, prompt) {
       'content-type': 'application/json'
     },
     body: JSON.stringify({
-      model: 'claude-3-5-sonnet-20241022',
+      model: apiModel,
       max_tokens: 4096,
       messages: [{
         role: 'user',

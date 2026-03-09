@@ -28,6 +28,8 @@ jobs:
       - name: Run Claude sync
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_BASE_URL: ${{ secrets.ANTHROPIC_BASE_URL }}
+          ANTHROPIC_MODEL: ${{ secrets.ANTHROPIC_MODEL }}
           SYNC_TASK: ${{ toJson(github.event.client_payload) }}
         run: node scripts/claude-sync.js
 
